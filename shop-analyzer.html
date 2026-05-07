@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дўкон Назорати | Shop Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --border: #1e2530;
+    --border-bright: #2e3a48;
+    --on: #00e5a0;
+    --on-dim: #00e5a020;
+    --on-text: #00ff9d;
+    --off: #ff4060;
+    --off-dim: #ff406015;
+    --off-text: #ff6080;
+    --accent: #4fc3f7;
+    --accent-dim: #4fc3f710;
+    --text: #c8d8e8;
+    --text-dim: #5a7080;
+    --yellow: #ffd060;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,195,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--on);
+    box-shadow: 0 0 12px var(--on), 0 0 24px var(--on);
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .subtitle {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 3px;
+  }
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .input-section:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(79,195,247,0.1), 0 0 24px rgba(79,195,247,0.05);
+  }
+  .input-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #0d1117;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag {
+    background: rgba(79,195,247,0.1);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.63rem;
+  }
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    padding: 16px;
+    resize: vertical;
+    min-height: 200px;
+    caret-color: var(--accent);
+  }
+  textarea::placeholder { color: var(--text-dim); }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  button {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 20px;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-primary { background: var(--accent); color: #0a0c0f; }
+  .btn-primary:hover { background: #7dd3f8; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(79,195,247,0.3); }
+  .btn-secondary { background: transparent; border: 1px solid var(--border-bright); color: var(--text-dim); }
+  .btn-secondary:hover { border-color: var(--text-dim); color: var(--text); }
+  .btn-demo { background: rgba(0,229,160,0.08); border: 1px solid var(--on); color: var(--on-text); }
+  .btn-demo:hover { background: rgba(0,229,160,0.15); box-shadow: 0 0 16px rgba(0,229,160,0.2); }
+  #results { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .stat-card.total { border-color: var(--accent); }
+  .stat-card.on-card { border-color: var(--on); }
+  .stat-card.off-card { border-color: var(--off); }
+  .stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .stat-card.total .stat-num { color: var(--accent); }
+  .stat-card.on-card .stat-num { color: var(--on); }
+  .stat-card.off-card .stat-num { color: var(--off); }
+  .stat-label { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; }
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--on), #00b377);
+    transition: width 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 620px) { .panels { grid-template-columns: 1fr; } .stats-bar { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel.on-panel .panel-header { background: rgba(0,229,160,0.07); color: var(--on-text); border-bottom-color: rgba(0,229,160,0.15); }
+  .panel.off-panel .panel-header { background: rgba(255,64,96,0.07); color: var(--off-text); border-bottom-color: rgba(255,64,96,0.15); }
+  .panel-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .on-panel .panel-dot { background: var(--on); box-shadow: 0 0 8px var(--on); }
+  .off-panel .panel-dot { background: var(--off); }
+  .shop-grid { padding: 14px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .shop-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 5px;
+    animation: badgeIn 0.3s ease forwards;
+    opacity: 0;
+  }
+  @keyframes badgeIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .shop-badge.on { background: rgba(0,229,160,0.1); color: var(--on-text); border: 1px solid rgba(0,229,160,0.25); }
+  .shop-badge.off { background: rgba(255,64,96,0.1); color: var(--off-text); border: 1px solid rgba(255,64,96,0.25); }
+  .table-section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .table-header {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; }
+  th {
+    padding: 9px 16px;
+    text-align: left;
+    font-size: 0.67rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: #0d1117;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 8px 16px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tr:hover td { background: rgba(79,195,247,0.03); }
+  td:last-child { text-align: right; }
+  .status-on { color: var(--on-text); display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .status-off { color: var(--off-text); display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .status-on .sdot { background: var(--on); box-shadow: 0 0 6px var(--on); animation: pulse 2s infinite; }
+  .status-off .sdot { background: var(--off); }
+  .empty-hint { color: var(--text-dim); font-size: 0.78rem; font-family: 'IBM Plex Mono', monospace; padding: 4px; }
+  .error-box {
+    background: rgba(255,64,96,0.08);
+    border: 1px solid rgba(255,64,96,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    color: var(--off-text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Гипермаркет — Дўкон Назорати</h1>
+      <div class="subtitle">Shop Status Analyzer · Коммунал Мониторинг</div>
+    </div>
+  </header>
+
+  <div class="input-section">
+    <div class="input-label">
+      <span>📋 Матн юклаш / Вставить текст</span>
+      <span class="tag">UZB / RU / Mixed</span>
+    </div>
+    <textarea id="inputText" placeholder="Масалан / Например:
+
+275 303 302 298 293...
+
+134 259 139 173 ёқилган дуконлар
+303,324,339 ёкилган дуконлар
+285 ёкилди
+293,329 ёқилди
+29,57,208 ёқилди
+
+— Узбекча ёки русча аралаш матнни юборинг"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="analyze()">⚡ Таҳлил / Анализировать</button>
+    <button class="btn-demo" onclick="loadDemo()">📥 Демо маълумот</button>
+    <button class="btn-secondary" onclick="clearAll()">✕ Тозалаш</button>
+  </div>
+
+  <div id="results"></div>
+
+</div>
+
+<script>
+const ON_KEYWORDS = [
+  'ёқилди','ёқилган','йоқилди','йоқилган',
+  'ёкилди','ёкилган','йокилди','йокилган',
+  'учирилган','уширилган','ёнди','ёнган',
+  'включён','включен','включили','включено',
+  'коммунал','комунал','комуналнига','коммуналнига',
+  'назоратчи','томонидан'
+];
+
+function extractNumbers(text) {
+  return [...text.matchAll(/\b(\d{1,4})\b/g)]
+    .map(m => parseInt(m[1]))
+    .filter(n => n > 0 && n < 10000);
+}
+
+function isOnLine(line) {
+  const lower = line.toLowerCase();
+  return ON_KEYWORDS.some(kw => lower.includes(kw));
+}
+
+function analyze() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) {
+    document.getElementById('results').innerHTML =
+      `<div class="error-box">⚠️ Илтимос, матн киритинг / Пожалуйста, введите текст</div>`;
+    return;
+  }
+
+  // Collect ALL numbers mentioned (master list)
+  const allNums = new Set(extractNumbers(text));
+
+  // Find ON numbers from lines/segments with keywords
+  const onNums = new Set();
+
+  // Split by newlines and semicolons
+  const lines = text.split(/[\n;]/);
+  for (const line of lines) {
+    if (isOnLine(line)) {
+      extractNumbers(line).forEach(n => onNums.add(n));
+    }
+  }
+
+  // Also split by dot+space to catch "29,57,121,3,20. бу дуконлар..."
+  const dotSegs = text.split(/\.\s*/);
+  for (const seg of dotSegs) {
+    if (isOnLine(seg)) {
+      extractNumbers(seg).forEach(n => onNums.add(n));
+    }
+  }
+
+  const onList  = [...onNums].filter(n => allNums.has(n)).sort((a,b) => a-b);
+  const offList = [...allNums].filter(n => !onNums.has(n)).sort((a,b) => a-b);
+  const total   = allNums.size;
+
+  renderResults(onList, offList, total);
+}
+
+function renderResults(onList, offList, total) {
+  const pct = total > 0 ? Math.round((onList.length / total) * 100) : 0;
+
+  const badgesOn  = onList.map((n,i) =>
+    `<span class="shop-badge on" style="animation-delay:${i*22}ms">${n}</span>`).join('') ||
+    '<span class="empty-hint">—</span>';
+
+  const badgesOff = offList.map((n,i) =>
+    `<span class="shop-badge off" style="animation-delay:${i*22}ms">${n}</span>`).join('') ||
+    '<span class="empty-hint">—</span>';
+
+  const allSorted = [...new Set([...onList,...offList])].sort((a,b)=>a-b);
+  const tableRows = allSorted.map((n,i) => {
+    const isOn = onList.includes(n);
+    return `<tr>
+      <td style="color:var(--text-dim)">${i+1}</td>
+      <td>${n}</td>
+      <td>${isOn
+        ? `<div class="status-on"><span class="sdot"></span>Ёқилган / Включён</div>`
+        : `<div class="status-off"><span class="sdot"></span>Ёқилмаган / Не включён</div>`
+      }</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('results').innerHTML = `
+    <div class="stats-bar">
+      <div class="stat-card total">
+        <span class="stat-num">${total}</span>
+        <div class="stat-label">Жами / Всего</div>
+      </div>
+      <div class="stat-card on-card">
+        <span class="stat-num">${onList.length}</span>
+        <div class="stat-label">✅ Ёқилган</div>
+      </div>
+      <div class="stat-card off-card">
+        <span class="stat-num">${offList.length}</span>
+        <div class="stat-label">❌ Ёқилмаган</div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>Ёқилган дўконлар / Включённые магазины</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:0%" id="pbar"></div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel on-panel">
+        <div class="panel-header"><span class="panel-dot"></span>Ёқилган дўконлар (${onList.length})</div>
+        <div class="shop-grid">${badgesOn}</div>
+      </div>
+      <div class="panel off-panel">
+        <div class="panel-header"><span class="panel-dot"></span>Ёқилмаган дўконлар (${offList.length})</div>
+        <div class="shop-grid">${badgesOff}</div>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <div class="table-header">📊 Тўлиқ жадвал / Полная таблица — ${total} та дўкон</div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Дўкон №</th><th>Ҳолат / Статус</th></tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const bar = document.getElementById('pbar');
+    if (bar) bar.style.width = pct + '%';
+  }, 80);
+}
+
+function loadDemo() {
+  document.getElementById('inputText').value = `Гипермаркет Зафар Назорачиси:
+275 
+303
+302
+298
+293
+291
+283
+285
+288
+289
+324
+329
+330
+331
+332
+355
+385
+339
+
+134
+136
+139
+146
+147
+173
+184
+208
+258 163
+259
+29,57,121,3,20. бу дуконлар комуналнига учирилган .
+
+134 259 139 173 ёқилган дуконлар
+
+303 ,324 ,339 ,288,385 ,355 ёкилган дуконлар
+
+275  ,332 ,258 ,289 ,147 ,184 ёкилган дуконлар
+
+285 ёкилди
+
+☀️Гипермаркет 134 259 139 173 ,
+303 ,324 ,339 ,288,385 ,355 ,
+275  ,332 ,258 ,289 ,147 ,184 ,
+285 дуконлар назоратчи  томонидан коммуналнига ёқилди.
+
+293,329 ёқилди
+
+29,57,208 ёқилди`;
+  analyze();
+}
+
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('results').innerHTML = '';
+}
+</script>
+</body>
+</html>
